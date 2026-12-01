@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123d35" />
+    <title>AquaSense · Fish monitoring</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="#overview" aria-label="AquaSense dashboard"
+          ><span class="brand-icon" aria-hidden="true">≈</span> AquaSense</a
+        >
+        <div class="header-meta">
+          <span id="clock"></span
+          ><span class="badge" id="connection-status">Starting</span
+          ><button type="button" class="secondary sign-out" id="sign-out" hidden>
+            Sign out
+          </button>
+        </div>
+      </header>
+      <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+        <div class="auth-card">
+          <p class="eyebrow">SECURE DASHBOARD ACCESS</p>
+          <h1 id="auth-title">Sign in to AquaSense</h1>
+          <p class="muted">Use an email/password account. The ESP32 uses its own anonymous Firebase identity.</p>
+          <form id="auth-form" class="auth-form">
+            <label>Email<input id="auth-email" type="email" autocomplete="email" required /></label>
+            <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required /></label>
+            <div class="auth-actions">
+              <button type="submit" id="sign-in">Sign in</button>
+              <button type="button" class="secondary" id="create-account">Create account</button>
+            </div>
+          </form>
+          <p class="muted" id="auth-message" role="status">Enter your dashboard account details.</p>
+        </div>
+      </section>
+      <section class="prototype-setup" id="prototype-setup" hidden aria-labelledby="prototype-title">
+        <div class="setup-card">
+          <p class="eyebrow">NO PROTOTYPE CONNECTED</p>
+          <h1 id="prototype-title">Connect a prototype</h1>
+          <p class="muted">Choose a prototype to open its dashboard. Live readings appear when an ESP32 has connected and started publishing data.</p>
+          <article class="prototype-card">
+            <div class="prototype-icon" aria-hidden="true">◌</div>
+            <div>
+              <strong>Proto</strong>
+              <small>Mock prototype · local sample data</small>
+            </div>
+            <button type="button" id="connect-proto">Connect Proto</button>
+          </article>
+          <p class="muted setup-note">Proto is for previewing the dashboard. It does not create a Firebase device or send data to Firebase.</p>
+        </div>
+      </section>
+      <section id="overview" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR TANK, AT A GLANCE</p>
+            <h1>
+              A healthier habitat.<br /><span>One reading at a time.</span>
+            </h1>
+            <p class="muted">
+              Water quality monitoring and feeding, in one place.
+            </p>
+          </div>
+          <div class="tank-label">
+            <span class="tank-dot"></span> TANK 01
+            <small>Fish monitoring prototype</small>
+          </div>
+        </div>
+        <div class="notice" id="mode-notice" role="status">
+          Loading dashboard…
+        </div>
+        <section
+          class="demo-toolbar"
+          id="demo-controls"
+          aria-label="Demo preview controls"
+        >
+          <div>
+            <strong>Explore the prototype</strong
+            ><span
+              >Preview different tank conditions. No device is connected.</span
+            >
+          </div>
+          <label
+            >Sample scenario<select id="demo-scenario">
+              <option value="normal">Normal conditions</option>
+              <option value="warning">Needs attention</option>
+              <option value="offline">Device offline</option>
+            </select></label
+          ><button type="button" class="secondary" id="reset-demo">
+            Reset demo
+          </button>
+        </section>
+        <div class="summary-grid">
+          <article>
+            <span>Tank condition</span
+            ><strong id="tank-condition">Waiting for data</strong
+            ><small id="tank-description">Readings will appear shortly</small>
+          </article>
+          <article>
+            <span>Next scheduled feeding</span
+            ><strong id="next-feed">No schedule</strong
+            ><small id="next-feed-detail">Add a daily feeding time</small>
+          </article>
+          <article>
+            <span>Daily feeding routine</span
+            ><strong id="schedule-count">0 active times</strong
+            ><small>Schedules follow PH time (UTC+8)</small>
+          </article>
+        </div>
+        <div class="section-heading">
+          <h2>Water quality</h2>
+          <span id="updated" class="muted">Waiting for readings</span>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <section class="panel" id="components">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CONTROLLER & CONNECTED HARDWARE</p>
+              <h2>Component status</h2>
+            </div>
+            <span class="badge">Reported by ESP32</span>
+          </div>
+          <p class="muted">
+            Statuses reflect device reports, not independent hardware
+            diagnostics. Missing reports are shown as unavailable.
+          </p>
+          <div id="hardware-list" class="hardware-grid"></div>
+          <div class="optional-note">
+            <strong>Optional hardware · Deferred</strong>
+            <p>
+              Two dosing servos or peristaltic pumps, and a relay module.
+              Automatic dosing and switching controls are not enabled.
+            </p>
+          </div>
+        </section>
+        <section class="panel" id="schedules">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">A CONSISTENT ROUTINE</p>
+              <h2>Feeding schedules</h2>
+            </div>
+            <span class="badge">PH · UTC+8</span>
+          </div>
+          <p class="muted">
+            Daily feeding times. Your device must read and execute these
+            schedules.
+          </p>
+          <form id="schedule-form">
+            <input type="hidden" id="schedule-id" /><label
+              >Feeding time (PH · UTC+8)<input
+                id="schedule-time"
+                type="time"
+                required /></label
+            ><button type="submit" id="save-schedule">+ Add schedule</button
+            ><button type="button" id="cancel-edit" class="secondary" hidden>
+              Cancel
+            </button>
+          </form>
+          <div id="schedule-list"></div>
+        </section>
+        <section class="panel" id="activity">
+          <div class="section-heading">
+            <h2>Activity & alerts</h2>
+            <label class="activity-filter"
+              >Show activity<select id="event-filter">
+                <option value="all">All activity</option>
+                <option value="feed">Feeding</option>
+                <option value="schedule">Schedules</option>
+                <option value="system">System</option>
+              </select></label
+            >
+          </div>
+          <div id="alerts"></div>
+          <div id="events"></div>
+        </section>
+        <section class="panel" id="connection">
+          <p class="eyebrow">MADE FOR YOUR PROTOTYPE</p>
+          <h2>Prototype status</h2>
+          <p class="muted">
+            Dashboard access uses email/password authentication. The ESP32 publishes
+            data through its separate anonymous Firebase identity.
+          </p>
+          <div class="connection-detail">
+            <span
+              >Authentication
+              <strong id="auth-status">Checking session…</strong></span
+            ><span>ESP32 identity <strong>Anonymous</strong></span
+            ><span>Automatic dosing <strong>Disabled</strong></span>
+          </div>
+          <p class="muted">
+            Prototype thresholds are reference values, and need calibration for
+            your fish and tank. Data becomes stale after 60 seconds.
+          </p>
+        </section>
+        <footer>
+          AquaSense <span>Built for a better balance.</span
+          ><span>IoT monitoring prototype</span>
+        </footer>
+      </section>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

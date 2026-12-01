@@ -1,0 +1,48 @@
+{
+  "sensorData": {
+    "ph": 7.2,
+    "turbidity": 120,
+    "temperature": 28.5,
+    "foodLevel": 75,
+    "phSolutionLevel": 60,
+    "turbiditySolutionLevel": 55,
+    "lastUpdated": "2026-08-07T08:00:00+08:00"
+  },
+  "alerts": {
+    "phStatus": "Normal",
+    "turbidityStatus": "Normal",
+    "temperatureStatus": "Normal",
+    "foodStatus": "Normal",
+    "phSolutionStatus": "Normal",
+    "turbiditySolutionStatus": "Normal",
+    "hardwareStatus": "Normal"
+  },
+  "schedules": {
+    "schedule1": {
+      "time": "08:00 AM",
+      "enabled": true,
+      "source": "dashboard"
+    },
+    "schedule2": {
+      "time": "05:00 PM",
+      "enabled": true,
+      "source": "keypad"
+    }
+  },
+  "hardwareStatus": {
+    "feeder": "Working",
+    "phPump": "Working",
+    "turbidityPump": "Working",
+    "sensors": "Online",
+    "rtc": "Online",
+    "wifi": "Connected"
+  },
+  "events": {
+    "event1": {
+      "type": "feed",
+      "message": "Scheduled feeding completed",
+      "timestamp": "2026-08-07T08:00:00+08:00"
+    }
+  }
+}
+
