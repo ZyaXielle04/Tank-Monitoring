@@ -1,0 +1,33 @@
+/* Additions for multi-device accounts. Load after styles.css. */
+.header-meta select {
+  margin: 0;
+  max-width: 180px;
+  font-size: 12px;
+}
+.pair-form {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 0;
+}
+.pair-form input {
+  width: 100%;
+}
+#pair-code {
+  font-size: 22px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  text-align: center;
+}
+#pair-back,
+#unlink-device {
+  margin-top: 4px;
+}
+#unlink-device {
+  color: #96493f;
+  background: #fbf1ed;
+}
+@media (max-width: 760px) {
+  .header-meta select {
+    max-width: 110px;
+  }
+}
